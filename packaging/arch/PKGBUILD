@@ -1,6 +1,6 @@
 pkgname=clarte
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc='A native Wayland calculator with Noctalia UI'
 arch=('x86_64')
 license=('GPL-2.0-or-later' 'MIT')

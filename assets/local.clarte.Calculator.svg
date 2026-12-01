@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Clarté</title>
+  <defs>
+    <linearGradient id="body" x1="29" y1="14" x2="99" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#443b81"/>
+      <stop offset=".57" stop-color="#242058"/>
+      <stop offset="1" stop-color="#171540"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="29" y1="15" x2="98" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dfdbff"/>
+      <stop offset=".52" stop-color="#aaa4f2"/>
+      <stop offset="1" stop-color="#6963ad"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="60" y1="24" x2="96" y2="106" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff8b3"/>
+      <stop offset="1" stop-color="#ffc862"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffda83" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#ffda83" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="25" y="14" width="78" height="104" rx="16" fill="#151335"/>
+  <rect x="25" y="10" width="78" height="104" rx="16" fill="url(#body)" stroke="#151335" stroke-width="5"/>
+  <rect x="26" y="11" width="76" height="102" rx="15" fill="none" stroke="url(#edge)" stroke-width="2.5"/>
+  <rect x="36" y="23" width="56" height="27" rx="7" fill="#171540" stroke="#c9c4fc" stroke-width="2" stroke-opacity=".55"/>
+  <ellipse cx="74" cy="37" rx="24" ry="16" fill="url(#glow)"/>
+  <path d="M70 33h14M70 41h14" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#c9c4fc">
+    <rect x="36" y="60" width="12" height="12" rx="3.5"/>
+    <rect x="52" y="60" width="12" height="12" rx="3.5"/>
+    <rect x="68" y="60" width="12" height="12" rx="3.5"/>
+    <rect x="36" y="76" width="12" height="12" rx="3.5" opacity=".75"/>
+    <rect x="52" y="76" width="12" height="12" rx="3.5" opacity=".75"/>
+    <rect x="68" y="76" width="12" height="12" rx="3.5" opacity=".75"/>
+    <rect x="36" y="92" width="12" height="12" rx="3.5" opacity=".55"/>
+    <rect x="52" y="92" width="12" height="12" rx="3.5" opacity=".55"/>
+    <rect x="68" y="92" width="12" height="12" rx="3.5" opacity=".55"/>
+    <rect x="84" y="60" width="9" height="12" rx="3.5" opacity=".9"/>
+  </g>
+  <ellipse cx="88" cy="92" rx="16" ry="20" fill="url(#glow)"/>
+  <rect x="84" y="76" width="9" height="28" rx="3.5" fill="url(#gold)"/>
+</svg>

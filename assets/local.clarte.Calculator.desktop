@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Comment=Calculate expressions and convert units
+Exec=clarte
+Icon=local.clarte.Calculator
+Terminal=false
+Categories=Utility;Calculator;
+Keywords=Math;Arithmetic;Scientific;Financial;Programmer;Conversion;Units;
+StartupNotify=true

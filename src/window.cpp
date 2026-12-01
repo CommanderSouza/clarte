@@ -74,6 +74,18 @@ std::unique_ptr<Flex> card() {
                      .fill = colorSpecFromRole(ColorRole::SurfaceContainerLow), .styleRadius = Style::radiusLg});
 }
 
+// A container whose children are all placed by hand in prepareFrame(). It must not lay its
+// children out on its own: an automatic pass sizes lists and scroll views to their full content
+// height, which throws away their scroll position.
+class ManualBox final : public Box {
+protected:
+  void doLayout(Renderer&) override {}
+};
+class ManualNode final : public Node {
+protected:
+  void doLayout(Renderer&) override {}
+};
+
 void place(Renderer& renderer, Node& node, float x, float y, float width, float height) {
   node.arrange(renderer, {x, y, width, height});
 }
@@ -140,7 +152,8 @@ Window::~Window() {
 // ── Scene ────────────────────────────────────────────────────────────────────
 
 void Window::build() {
-  m_root = ui::box({.fill = colorSpecFromRole(ColorRole::Surface)});
+  m_root = std::make_unique<ManualBox>();
+  m_root->setFill(colorSpecFromRole(ColorRole::Surface));
   m_root->setAnimationManager(&m_animations);
   m_root->setPopupContext(&m_dropdown);
   buildDisplay();
@@ -167,7 +180,7 @@ void Window::buildHeader() {
                  [this] { show(m_panel == Panel::History ? Panel::Keypad : Panel::History); }),
       iconButton(&m_menuButton, "dots-vertical", "Main menu (F10)",
                  [this] { setMenu(m_menuKind == Menu::Main ? Menu::None : Menu::Main); })));
-  header->addChild(ui::label({.out = &m_title, .text = "Clarté", .fontSize = Style::fontSizeBody,
+  header->addChild(ui::label({.out = &m_title, .text = "", .fontSize = Style::fontSizeBody,
                              .fontWeight = FontWeight::SemiBold, .color = colorSpecFromRole(ColorRole::OnSurface),
                              .maxLines = 1, .textAlign = TextAlign::Center, .ellipsize = TextEllipsize::End}));
   m_root->addChild(std::move(header));

@@ -5,6 +5,8 @@ Its name is French for clarity. The icon pairs an indigo body and lavender keys 
 a warm gold display and equals key, alongside Lucarne, Lueur, Veilleuse, Rossignol
 and Luciole.
 
+![Clarté](docs/screenshot.png)
+
 Clarté uses the pinned C++23 Noctalia UI toolkit from Luciole for rendering and
 controls, and libqalculate (the math engine Noctalia also uses) for calculations.
 It uses Wayland, EGL/OpenGL ES and GLib/GIO directly, without GTK or Qt.

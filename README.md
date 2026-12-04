@@ -91,3 +91,11 @@ makepkg -D packaging/arch
 
 The recipe takes Clarté's source from this local archive and verifies the
 downloaded Luciole toolkit against its pinned checksum.
+
+## Credits
+
+Thanks to these open source projects:
+
+- [Luciole](https://github.com/noctalia-dev/luciole) (MIT): the Noctalia UI toolkit Clarté is built on, pinned in `subprojects/`.
+- [libqalculate](https://github.com/Qalculate/libqalculate) (GPL-2.0-or-later): the calculation engine behind every result.
+- [Noctalia](https://github.com/noctalia-dev/noctalia) (MIT): the desktop shell whose palette and look Clarté follows.

@@ -75,8 +75,7 @@ that file it uses Luciole's built-in dark palette.
 
 ## License
 
-Clarté links libqalculate, so it is GPL-2.0-or-later (`LICENSE`). The clipboard code
-adapted from Veilleuse keeps its MIT notice (`LICENSE.clipboard`).
+Clarté is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). The clipboard code adapted from Veilleuse keeps its MIT notice (`LICENSE.clipboard`). Code from other projects keeps its original license; see Credits.
 
 ## Build the Arch/CachyOS package
 

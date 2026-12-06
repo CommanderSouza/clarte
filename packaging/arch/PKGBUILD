@@ -3,7 +3,7 @@ pkgver=0.1.0
 pkgrel=5
 pkgdesc='A native Wayland calculator with Noctalia UI'
 arch=('x86_64')
-license=('GPL-2.0-or-later' 'MIT')
+license=('GPL-3.0-or-later' 'MIT')
 depends=(
   'cairo' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'harfbuzz' 'hicolor-icon-theme'
   'libgcc' 'libglvnd' 'libqalculate' 'libstdc++' 'libxkbcommon' 'pango' 'sqlite' 'wayland'

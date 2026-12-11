@@ -68,6 +68,8 @@ and the mode and its settings in `$XDG_STATE_HOME/clarte/settings.json`
 
 ## Noctalia colors
 
+Corners follow Noctalia's shell corner-radius setting live, including square corners at zero.
+
 To follow your desktop theme, enable **Luciole** under **Noctalia → Settings →
 Templates**. Clarté reads `$XDG_CONFIG_HOME/luciole/colors.toml`
 (`~/.config/luciole/colors.toml` by default) and updates automatically. Without

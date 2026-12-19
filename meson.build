@@ -47,6 +47,9 @@ test('calculator expressions', executable('engine-test', 'tests/engine.cpp', dep
 test('settings round-trip', executable('settings-test', 'tests/settings.cpp', 'src/settings.cpp',
   include_directories: include_directories('src'),
   dependencies: [dependency('glib-2.0'), dependency('nlohmann_json')]), env: test_env)
+test('history', executable('history-test', 'tests/history.cpp', 'src/history.cpp',
+  include_directories: include_directories('src'),
+  dependencies: [dependency('glib-2.0'), dependency('sqlite3')]), env: test_env)
 test('editing helpers', executable('editing-test', 'tests/editing.cpp',
   include_directories: include_directories('src')), env: test_env)
 

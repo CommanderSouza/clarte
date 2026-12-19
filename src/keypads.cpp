@@ -439,6 +439,15 @@ void Window::swapUnits() {
   updateStatus();
 }
 
+void Window::useExpressionCategory() {
+  const auto expression = std::size(categories) - 1;
+  if (m_category->selectedIndex() != expression) {
+    m_category->setSelectedIndexSilently(expression);
+    updateUnits();
+    storeSettings();
+  }
+}
+
 void Window::submit() {
   if (m_pending.valid() || m_expression->composing()) {
     return;

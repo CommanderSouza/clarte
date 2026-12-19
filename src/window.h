@@ -94,6 +94,7 @@ private:
   void updateBaseKeys();
   void updateUnits(bool resetSelection = true);
   void swapUnits();
+  void useExpressionCategory();
 
   WaylandConnection& m_connection;
   Clipboard& m_clipboard;

@@ -691,7 +691,13 @@ void Window::updateHistory() {
 }
 
 void Window::recall(const HistoryEntry& entry) {
-  setMode(entry.programmer ? Programmer : m_mode == Basic ? Basic : Scientific);
+  // Stay in the current mode where the expression works there. Only programmer entries
+  // need Programmer mode, and Programmer mode can't run anything else.
+  setMode(entry.programmer ? Programmer : m_mode == Programmer ? Scientific : m_mode);
+  if (m_mode == Conversion) {
+    // The entry already holds its units, so it runs as a typed conversion.
+    useExpressionCategory();
+  }
   if (m_radians != entry.radians) {
     setRadians(entry.radians);
   }

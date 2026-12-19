@@ -76,6 +76,14 @@ std::vector<HistoryEntry> History::recent() const {
 }
 
 bool History::add(const HistoryEntry& entry) {
+  const int flags = entry.programmer | (entry.radians << 1) | (entry.fraction << 2) | (entry.approximate << 3);
+  // Pressing Enter again on the same calculation doesn't fill the list with copies.
+  auto latest = prepare(m_db, "SELECT expression, result, base, flags FROM history ORDER BY id DESC LIMIT 1");
+  if (latest && sqlite3_step(latest.get()) == SQLITE_ROW && textAt(latest.get(), 0) == entry.expression
+      && textAt(latest.get(), 1) == entry.result && sqlite3_column_int(latest.get(), 2) == entry.base
+      && sqlite3_column_int(latest.get(), 3) == flags) {
+    return true;
+  }
   auto statement = prepare(m_db, "INSERT INTO history (expression, result, base, flags) VALUES (?, ?, ?, ?)");
   if (!statement) {
     return false;
@@ -84,7 +92,7 @@ bool History::add(const HistoryEntry& entry) {
   sqlite3_bind_text(row, 1, entry.expression.c_str(), -1, SQLITE_TRANSIENT);
   sqlite3_bind_text(row, 2, entry.result.c_str(), -1, SQLITE_TRANSIENT);
   sqlite3_bind_int(row, 3, entry.base);
-  sqlite3_bind_int(row, 4, entry.programmer | (entry.radians << 1) | (entry.fraction << 2) | (entry.approximate << 3));
+  sqlite3_bind_int(row, 4, flags);
   return sqlite3_step(row) == SQLITE_DONE;
 }
 

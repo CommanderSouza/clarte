@@ -32,10 +32,21 @@ executable('clarte',
   install: true,
 )
 
-test('calculator expressions', executable('engine-test', 'tests/engine.cpp', dependencies: engine_dep))
+# Tests run with a private home inside the build directory, so they never read or
+# change the real history, settings or libqalculate files.
+test_home = meson.current_build_dir() / 'test-home'
+test_env = environment({
+  'HOME': test_home,
+  'XDG_CONFIG_HOME': test_home / 'config',
+  'XDG_DATA_HOME': test_home / 'data',
+  'XDG_STATE_HOME': test_home / 'state',
+  'XDG_CACHE_HOME': test_home / 'cache',
+})
+test('calculator expressions', executable('engine-test', 'tests/engine.cpp', dependencies: engine_dep),
+  env: test_env)
 test('settings round-trip', executable('settings-test', 'tests/settings.cpp', 'src/settings.cpp',
   include_directories: include_directories('src'),
-  dependencies: [dependency('glib-2.0'), dependency('nlohmann_json')]))
+  dependencies: [dependency('glib-2.0'), dependency('nlohmann_json')]), env: test_env)
 
 install_data('assets/' + app_id + '.desktop', install_dir: get_option('datadir') / 'applications')
 install_data('assets/' + app_id + '.svg', install_dir: get_option('datadir') / 'icons/hicolor/scalable/apps')

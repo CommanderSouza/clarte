@@ -113,6 +113,11 @@ std::unique_ptr<Button> makeKey(Button** out, std::string_view label, std::strin
   // Only give the button a glyph slot when it shows a glyph, so text labels stay centered.
   ui::ButtonProps props{.out = out, .fontSize = fontSize, .tooltip = std::string(tip),
                         .styleRadius = Style::radiusXl, .onClick = std::move(click)};
+  if (tone == Tone::Chip) {
+    // Six chips share a row; at the narrowest window "rand", "AND" and "NOT" only
+    // fit without the usual side padding.
+    props.paddingH = Style::spaceXs;
+  }
   if (!label.empty()) {
     props.text = std::string(label);
   }

@@ -26,7 +26,8 @@ meson test -C build --print-errorlogs
 ./build/clarte --evaluate '5 km to mi'
 ```
 
-`--evaluate` prints one result without opening a window.
+`--evaluate` (or `-e`) prints one result without opening a window. The expression can
+be quoted or given as separate words, as in `clarte -e 5 km to mi`.
 
 ## Calculating
 

@@ -29,26 +29,32 @@
 #include <filesystem>
 #include <print>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 namespace fs = std::filesystem;
 
 int main(int argc, char* argv[]) {
   const std::string_view first = argc > 1 ? argv[1] : "";
-  constexpr auto usage = "Usage: clarte [--evaluate EXPRESSION | --version | --help]";
-  if (argc == 2 && first == "--help") {
+  constexpr auto usage = "Usage: clarte [-e|--evaluate EXPRESSION… | -V|--version | -h|--help]";
+  if (argc == 2 && (first == "--help" || first == "-h")) {
     std::println("{}\nClarté is a native Wayland calculator. --evaluate runs without a window.", usage);
     return EXIT_SUCCESS;
   }
-  if (argc == 2 && first == "--version") {
+  if (argc == 2 && (first == "--version" || first == "-V")) {
     std::println("Clarté {}", CLARTE_VERSION);
     return EXIT_SUCCESS;
   }
   try {
     std::setlocale(LC_CTYPE, "");
-    if (argc == 3 && first == "--evaluate") {
+    if (argc >= 3 && (first == "--evaluate" || first == "-e")) {
+      // Accept the expression quoted or as separate words: clarte -e 5 km to mi
+      std::string expression = argv[2];
+      for (int i = 3; i < argc; ++i) {
+        expression.append(" ").append(argv[i]);
+      }
       clarte::Engine engine;
-      const auto result = engine.evaluate({.expression = argv[2]});
+      const auto result = engine.evaluate({.expression = std::move(expression)});
       if (!result.error.empty()) {
         std::println(stderr, "clarte: {}", result.error);
         return EXIT_FAILURE;

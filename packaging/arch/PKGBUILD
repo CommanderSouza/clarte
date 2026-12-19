@@ -1,5 +1,5 @@
 pkgname=clarte
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='A native Wayland calculator with Noctalia UI'
 arch=('x86_64')

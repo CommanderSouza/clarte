@@ -89,7 +89,7 @@ Clarté is free software: you can redistribute it and/or modify it under the ter
 From the project root, create the local source archive and run `makepkg`:
 
 ```sh
-tar -czf packaging/arch/clarte-0.1.1.tar.gz --transform='s,^,clarte-0.1.1/,' \
+tar -czf packaging/arch/clarte-0.2.0.tar.gz --transform='s,^,clarte-0.2.0/,' \
   meson.build src assets subprojects/luciole.wrap subprojects/packagefiles tests \
   LICENSE LICENSE.clipboard README.md
 makepkg -D packaging/arch

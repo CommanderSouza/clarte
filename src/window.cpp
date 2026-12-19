@@ -376,6 +376,9 @@ void Window::layoutDisplay(Renderer& renderer, const LayoutRect& rect) {
   m_resultLabel->setFontSize(length > 30 ? 22.0F : length > 18 ? 30.0F : 40.0F);
   const float footer = rect.height - Style::controlHeightSm - Style::spaceSm;
   const float resultTop = Style::spaceSm + Style::controlHeight;
+  // Without a width limit a long result runs off the left edge instead of shortening.
+  m_resultLabel->setMaxWidth(std::max(1.0F, inner));
+  m_resultLabel->measure(renderer);
   place(renderer, *m_resultLabel, pad, resultTop + std::max(0.0F, (footer - resultTop - 54.0F) / 2), inner, 54.0F);
   place(renderer, *m_copy, rect.width - Style::spaceSm - Style::controlHeightSm, footer, Style::controlHeightSm,
         Style::controlHeightSm);

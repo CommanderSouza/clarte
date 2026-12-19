@@ -70,6 +70,8 @@ private:
   void storeSettings();
   void clearHistory();
   void updateResult();
+  void markEdited();
+  void updateResultTone();
   void updateHistory();
   void updateStatus(std::string text = {}, bool error = false);
   void copyResult();
@@ -113,6 +115,7 @@ private:
   Result m_result;
   std::size_t m_editRevision = 0;
   std::size_t m_submissionRevision = 0;
+  std::size_t m_resultRevision = 0;
   std::string m_lastInput;
   std::string m_hint;
   Mode m_mode = Basic;

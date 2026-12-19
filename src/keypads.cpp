@@ -294,7 +294,7 @@ void Window::buildTools() {
                                  storeSettings();
                                }}));
   const auto unitChanged = [this](std::size_t, std::string_view) {
-    ++m_editRevision;
+    markEdited();
     m_fresh = false;
     updateStatus();
   };
@@ -383,11 +383,12 @@ void Window::layoutKeys(Renderer& renderer, const LayoutRect& rect) {
 
 void Window::setBase(std::size_t index) {
   m_baseIndex = index;
-  ++m_editRevision;
+  markEdited();
   updateBaseKeys();
   if (m_mode == Programmer && m_fresh && !m_result.bases[index].empty()) {
     replace("ans");
     m_fresh = true;
+    m_resultRevision = m_editRevision;
     m_result.text = m_result.bases[index];
     updateResult();
   }
@@ -423,7 +424,7 @@ void Window::updateUnits(bool resetSelection) {
     m_to->setOptions(std::move(labels));
     m_to->setSelectedIndexSilently(1);
   }
-  ++m_editRevision;
+  markEdited();
   m_fresh = false;
   if (m_status) {
     updateStatus(usePreset ? "" : "Example: 5 km to mi");
@@ -434,7 +435,7 @@ void Window::swapUnits() {
   const auto from = m_from->selectedIndex();
   m_from->setSelectedIndexSilently(m_to->selectedIndex());
   m_to->setSelectedIndexSilently(from);
-  ++m_editRevision;
+  markEdited();
   m_fresh = false;
   updateStatus();
 }

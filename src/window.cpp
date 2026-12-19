@@ -212,7 +212,7 @@ void Window::buildDisplay() {
           return;
         }
         m_lastInput = text;
-        ++m_editRevision;
+        markEdited();
         m_fresh = false;
         updateStatus();
       },
@@ -559,7 +559,7 @@ void Window::setMode(Mode mode) {
     m_mode = mode;
     m_modeButton->setText(modes[mode].name);
     m_modeButton->setGlyph(modes[mode].glyph);
-    ++m_editRevision;
+    markEdited();
     m_fresh = false;
     m_hint.clear();
     updateBaseKeys();
@@ -626,7 +626,7 @@ void Window::runMenu(int id) {
 void Window::setRadians(bool radians) {
   m_radians = radians;
   m_angles->setSelectedIndex(radians ? 1 : 0);
-  ++m_editRevision;
+  markEdited();
   storeSettings();
   updateStatus(radians ? "Trigonometry uses radians." : "Trigonometry uses degrees.");
 }
@@ -634,7 +634,7 @@ void Window::setRadians(bool radians) {
 void Window::setFraction(bool fraction) {
   m_fraction = fraction;
   m_exact->setSelected(fraction);
-  ++m_editRevision;
+  markEdited();
   storeSettings();
   updateStatus(fraction ? "Rational results show as fractions." : "Rational results show as decimals.");
 }
@@ -735,11 +735,23 @@ void Window::updateStatus(std::string text, bool error) {
   m_surface.requestLayout();
 }
 
+void Window::markEdited() {
+  ++m_editRevision;
+  updateResultTone();
+}
+
+// The result stays on screen while the expression or a setting changes, dimmed so it
+// doesn't read as the answer to what is typed now.
+void Window::updateResultTone() {
+  const bool current = !m_result.text.empty() && m_resultRevision == m_editRevision;
+  m_resultLabel->setColor(current ? colorSpecFromRole(ColorRole::OnSurface)
+                                  : colorSpecFromRole(ColorRole::OnSurfaceVariant, 0.6F));
+}
+
 void Window::updateResult() {
   const bool empty = m_result.text.empty();
   m_resultLabel->setText(empty ? "0" : (m_result.approximate ? "≈ " : "") + m_result.text);
-  m_resultLabel->setColor(empty ? colorSpecFromRole(ColorRole::OnSurfaceVariant, 0.6F)
-                                : colorSpecFromRole(ColorRole::OnSurface));
+  updateResultTone();
   m_copy->setEnabled(!empty);
   for (std::size_t i = 0; i < m_baseValues.size(); ++i) {
     m_baseValues[i]->setText(m_result.bases[i].empty() ? "—" : m_result.bases[i]);
@@ -766,7 +778,7 @@ void Window::replace(std::string_view text) {
   m_expression->setValue(text);
   m_lastInput = text;
   m_fresh = false;
-  ++m_editRevision;
+  markEdited();
 }
 
 void Window::insert(std::string_view text, bool continuation) {
@@ -855,6 +867,7 @@ void Window::finish() {
     return;
   }
   m_result = std::move(result);
+  m_resultRevision = m_editRevision;
   m_fresh = true;
   updateResult();
   if (!saved) {

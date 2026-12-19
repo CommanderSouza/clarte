@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <ctime>
 #include <memory>
 #include <string>
 
@@ -28,6 +29,7 @@ struct Result {
   std::string error;
   bool approximate = false;
   bool exchangeRates = false;
+  std::time_t exchangeRatesTime = 0; // when the rates used were published, if known
   std::array<std::string, programmerBases.size()> bases;
 };
 

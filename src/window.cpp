@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <ctime>
 #include <format>
 #include <linux/input-event-codes.h>
 #include <stdexcept>
@@ -86,6 +87,16 @@ class ManualNode final : public Node {
 protected:
   void doLayout(Renderer&) override {}
 };
+
+// Clarté never downloads rates, so say how old the ones it used are.
+std::string ratesNote(std::time_t published) {
+  std::tm date{};
+  char text[32];
+  if (published <= 0 || !localtime_r(&published, &date) || std::strftime(text, sizeof text, "%-d %b %Y", &date) == 0) {
+    return "Currency conversion uses cached exchange rates.";
+  }
+  return std::format("Exchange rates from {}.", text);
+}
 
 void place(Renderer& renderer, Node& node, float x, float y, float width, float height) {
   node.arrange(renderer, {x, y, width, height});
@@ -850,7 +861,7 @@ void Window::finish() {
     updateStatus("Could not save this calculation to history.", true);
   } else {
     m_hint.clear();
-    updateStatus(m_result.exchangeRates ? "Currency conversion uses cached exchange rates." : "");
+    updateStatus(m_result.exchangeRates ? ratesNote(m_result.exchangeRatesTime) : "");
   }
 }
 

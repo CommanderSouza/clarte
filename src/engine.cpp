@@ -140,7 +140,10 @@ Result Engine::evaluate(const Evaluation& request) {
   }
 
   Result result;
-  result.exchangeRates = calculator.exchangeRatesUsed() != 0;
+  if (const int source = calculator.exchangeRatesUsed(); source != 0) {
+    result.exchangeRates = true;
+    result.exchangeRatesTime = calculator.getExchangeRatesTime(source);
+  }
   if (target.containsType(STRUCT_UNIT)) {
     auto source = expression;
     std::string targetText;

@@ -48,7 +48,9 @@ remembers the mode and its settings for the next start.
 | Convert | Units for length, mass, temperature, area, volume, speed, time, data size or currency. Choose **Expression** for any conversion such as `60 mph to km/h`. |
 
 Currency conversions use libqalculate's packaged or locally cached rates; Clarté
-never fetches rates itself. Expressions use a decimal point and commas between
+never fetches rates itself. After a currency conversion the status line shows the
+date of the rates it used. `qalc --exrates`, from libqalculate, downloads current
+rates to your cache, and Clarté uses them from its next start. Expressions use a decimal point and commas between
 function arguments.
 
 | Shortcut | Action |

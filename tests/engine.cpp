@@ -34,6 +34,12 @@ int main() {
   check({.expression = "1 mph to km/h"}, "1.609344 km ∕ h");
   check({.expression = "0 m/s to km/h"}, "0 km ∕ h");
 
+  const auto currency = engine.evaluate({.expression = "1 EUR to USD"});
+  if (!currency.error.empty() || !currency.exchangeRates || currency.exchangeRatesTime <= 0) {
+    std::cerr << "Currency conversion did not report the age of its rates\n";
+    ++failures;
+  }
+
   const auto bases = engine.evaluate({.expression = "255", .programmer = true}).bases;
   if (bases != std::array<std::string, 4>{"11111111", "377", "255", "FF"}) {
     std::cerr << "Unexpected alternate-base representations\n";

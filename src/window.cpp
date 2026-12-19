@@ -5,6 +5,7 @@
 #include "core/deferred_call.h"
 #include "core/input/key_modifiers.h"
 #include "core/input/key_symbols.h"
+#include "editing.h"
 #include "render/render_context.h"
 #include "ui/builders.h"
 #include "ui/controls/context_menu.h"
@@ -235,7 +236,7 @@ void Window::buildPanels() {
     }
     content.addChild(std::move(box));
   };
-  group({{"Calculate", "Enter"},
+  group({{"Calculate", "Enter or ="},
          {"Clear, or close a panel", "Esc"},
          {"Select the expression", "Ctrl+L"},
          {"Undo / redo typing", "Ctrl+Z / Ctrl+Shift+Z"}});
@@ -243,7 +244,7 @@ void Window::buildPanels() {
          {"History", "Ctrl+H"},
          {"Main menu", "F10"},
          {"Shortcuts", "F1"}});
-  group({{"Copy selection / paste", "Ctrl+C / Ctrl+V"},
+  group({{"Copy selection (or result) / paste", "Ctrl+C / Ctrl+V"},
          {"Copy the result", "Ctrl+Shift+C"},
          {"Close window", "Ctrl+W"}});
   content.addChild(heading("Expressions"));
@@ -442,6 +443,11 @@ void Window::key(const KeyboardEvent& event) {
           copyResult();
           return;
         }
+        if (const auto state = m_expression->textInputState(); state.cursor == state.anchor) {
+          // Nothing selected: copy the result, as most calculators do.
+          copyResult();
+          return;
+        }
         break;
       default:
         if (!shift && sym >= XKB_KEY_1 && sym <= XKB_KEY_5) {
@@ -478,12 +484,32 @@ void Window::key(const KeyboardEvent& event) {
       }
       return;
     }
-    if (!ctrl && event.utf32 >= 33 && event.utf32 != 127 && m_panel == Panel::Keypad) {
+    if (!ctrl && (sym == XKB_KEY_KP_Decimal || sym == XKB_KEY_KP_Separator)) {
+      // Some layouts, such as Brazilian ABNT2, put a comma on the keypad's decimal key.
+      // Expressions use a decimal point, so the key always types one.
+      if (m_panel != Panel::Keypad) {
+        show(Panel::Keypad);
+      }
+      insert(".");
+      return;
+    }
+    const bool typing = !ctrl && event.utf32 >= 33 && event.utf32 != 127;
+    if (typing && event.utf32 == '=') {
+      if (!event.repeat) {
+        show(Panel::Keypad);
+        submit();
+      }
+      return;
+    }
+    if (typing && m_panel != Panel::Keypad) {
+      show(Panel::Keypad);
+    }
+    if (typing) {
       focusInput();
       const auto code = event.utf32;
       const bool op = (code < 128 && std::string_view("+-*/^%&|<>!").contains(static_cast<char>(code)))
                       || code == U'×' || code == U'÷' || code == U'−';
-      if (m_fresh && code != '=') {
+      if (m_fresh) {
         replace(op ? "ans" : "");
       }
     } else if (sym == XKB_KEY_Left || sym == XKB_KEY_Right || sym == XKB_KEY_Home || sym == XKB_KEY_End
@@ -738,7 +764,10 @@ void Window::insertFunction(std::string_view name, std::string_view signature) {
   const auto state = m_expression->textInputState();
   const auto start = std::min(state.cursor, state.anchor);
   const auto length = std::abs(state.cursor - state.anchor);
-  const auto selection = m_fresh ? std::string{} : state.surroundingText.substr(start, length);
+  const bool afterResult = m_fresh && takesOneValue(signature);
+  const auto selection = afterResult ? std::string("ans")
+                         : m_fresh   ? std::string{}
+                                     : state.surroundingText.substr(start, length);
   const auto insertion = std::format("{}({})", name, selection);
   m_hint = signature;
   const auto revision = m_editRevision;
@@ -766,8 +795,8 @@ void Window::clear() {
 void Window::negate() {
   focusInput();
   const auto value = m_fresh ? std::string("ans") : m_expression->value();
-  if (value.starts_with("−(") && value.ends_with(')')) {
-    replace(std::string_view(value).substr(4, value.size() - 5));
+  if (isWrappedNegation(value)) {
+    replace(negationBody(value));
   } else if (value.empty()) {
     insert("−");
   } else if (value.size() + 5 <= maxExpressionBytes) {

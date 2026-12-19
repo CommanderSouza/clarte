@@ -32,7 +32,9 @@ meson test -C build --print-errorlogs
 
 Type an expression or use the keypad, then press Enter or **=**. The expression sits
 above the result; after a result, typing an operator continues from it (`ans`), and
-typing a digit starts over. Approximate results are marked with ≈.
+typing a digit starts over. Right after a result, one-value keys such as **√**, **sin**
+or **ln** apply to it. Approximate results are marked with ≈. The numeric keypad's
+decimal key always types a decimal point, also on layouts that put a comma there.
 
 The mode button on the left of the header switches between five modes. Clarté
 remembers the mode and its settings for the next start.
@@ -51,11 +53,11 @@ function arguments.
 
 | Shortcut | Action |
 | --- | --- |
-| `Enter` | Calculate |
+| `Enter` or `=` | Calculate |
 | `Esc` | Clear, or close the open panel |
 | `Ctrl+1` … `Ctrl+5` | Basic … Convert mode |
 | `Ctrl+L` | Select the expression |
-| `Ctrl+C` / `Ctrl+V` | Copy selection / paste |
+| `Ctrl+C` / `Ctrl+V` | Copy the selection, or the result when nothing is selected / paste |
 | `Ctrl+Shift+C` | Copy the result |
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo typing |
 | `Ctrl+H` | History; click an entry to use its expression again |

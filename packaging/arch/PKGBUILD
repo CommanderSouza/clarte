@@ -7,6 +7,7 @@ license=('GPL-3.0-or-later' 'MIT')
 depends=(
   'cairo' 'fontconfig' 'freetype2' 'glib2' 'glibc' 'harfbuzz' 'hicolor-icon-theme'
   'libgcc' 'libglvnd' 'libqalculate' 'libstdc++' 'libxkbcommon' 'pango' 'sqlite' 'wayland'
+  'tomlplusplus'
 )
 makedepends=('meson' 'ninja' 'nlohmann-json' 'pkgconf' 'stb' 'tomlplusplus' 'wayland-protocols')
 checkdepends=('desktop-file-utils')

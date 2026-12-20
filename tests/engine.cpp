@@ -39,6 +39,10 @@ int main() {
   check({.expression = "0.1 × 3"}, "0.3");
   check({.expression = "2^100"}, "1.26765060023E30", true);
   check({.expression = "2^100", .programmer = true}, "1267650600228229401496703205376");
+  check({.expression = "1/3e10"}, "3.33333333333E−11", true);
+  check({.expression = "0.001"}, "0.001");
+  check({.expression = "0.0000005 + 0.0000005"}, "0.000001");
+  check({.expression = "0 × 5"}, "0");
   // Money always shows two decimals.
   check({.expression = "10 USD / 3"}, "$3.33", true);
   check({.expression = "10 USD"}, "$10.00");

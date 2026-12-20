@@ -16,6 +16,7 @@ inline constexpr std::size_t maxResultBytes = 8192;
 inline constexpr int calculationDigits = 32;
 inline constexpr int displayDigits = 12;  // significant digits shown in a result
 inline constexpr int moneyDecimals = 2;
+inline constexpr double tinyResult = 1e-6; // below this, results use scientific notation
 inline constexpr std::array programmerBases{2, 8, 10, 16};
 
 struct Evaluation {

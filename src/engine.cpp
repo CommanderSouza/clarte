@@ -4,6 +4,7 @@
 #include <libqalculate/qalculate.h>
 
 #include <algorithm>
+#include <cmath>
 #include <string_view>
 
 namespace clarte {
@@ -185,6 +186,10 @@ Result Engine::evaluate(const Evaluation& request) {
   if (isMoney(value)) {
     print.use_min_decimals = print.use_max_decimals = true;
     print.min_decimals = print.max_decimals = moneyDecimals;
+  }
+  if (!request.programmer && value.isNumber() && value.number().isReal() && !value.number().isZero()
+      && std::abs(value.number().floatValue()) < tinyResult) {
+    print.min_exp = EXP_PURE;
   }
   {
     // The calculation keeps full precision (and `ans` too); only the shown digits are cut.

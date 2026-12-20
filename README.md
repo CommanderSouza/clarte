@@ -36,7 +36,7 @@ above the result; after a result, typing an operator continues from it (`ans`), 
 typing a digit starts over. Right after a result, one-value keys such as **√**, **sin**
 or **ln** apply to it. Approximate results are marked with ≈. Results show at most 12
 significant digits, switching to scientific notation (`1.26765060023E30`) when a number is
-too large, and amounts of money always show two decimals (`$3.33`). The numeric keypad's
+too large or too small (below 0.000001), and amounts of money always show two decimals (`$3.33`). The numeric keypad's
 decimal key always types a decimal point, also on layouts that put a comma there.
 
 The mode button on the left of the header switches between five modes. Clarté

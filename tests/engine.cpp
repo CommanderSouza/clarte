@@ -33,6 +33,16 @@ int main() {
   check({.expression = "1 MiB to KiB"}, "1024 KiB");
   check({.expression = "1 mph to km/h"}, "1.609344 km ∕ h");
   check({.expression = "0 m/s to km/h"}, "0 km ∕ h");
+  // Results keep at most 12 significant digits and go scientific when they do not fit.
+  check({.expression = "1/3"}, "0.333333333333", true);
+  check({.expression = "sqrt(2)"}, "1.41421356237", true);
+  check({.expression = "0.1 × 3"}, "0.3");
+  check({.expression = "2^100"}, "1.26765060023E30", true);
+  check({.expression = "2^100", .programmer = true}, "1267650600228229401496703205376");
+  // Money always shows two decimals.
+  check({.expression = "10 USD / 3"}, "$3.33", true);
+  check({.expression = "10 USD"}, "$10.00");
+  check({.expression = "1000000 USD × 3"}, "$3000000.00");
 
   const auto currency = engine.evaluate({.expression = "1 EUR to USD"});
   if (!currency.error.empty() || !currency.exchangeRates || currency.exchangeRatesTime <= 0) {

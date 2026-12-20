@@ -72,13 +72,22 @@ bool dividesByZero(const MathStructure& value) {
   return false;
 }
 
+// A plain amount of one currency, such as $10 or 3 EUR.
+bool isMoney(const MathStructure& value) {
+  const auto isCurrency = [](const MathStructure& part) {
+    return part.isUnit() && part.unit()->isCurrency();
+  };
+  return isCurrency(value) || (value.isMultiplication() && value.size() == 2 && value[0].isNumber()
+                               && isCurrency(value[1]));
+}
+
 } // namespace
 
 Engine::Engine() : m_calculator(std::make_unique<Calculator>(true)) {
   m_calculator->loadExchangeRates();
   m_calculator->loadGlobalDefinitions();
   m_calculator->setExchangeRatesWarningEnabled(false);
-  m_calculator->setPrecision(32);
+  m_calculator->setPrecision(calculationDigits);
   // Keep pasted expressions local to the calculator, with no shell commands or file I/O.
   for (int id : {FUNCTION_ID_COMMAND, FUNCTION_ID_LOAD, FUNCTION_ID_EXPORT, FUNCTION_ID_PLOT, FUNCTION_ID_SAVE}) {
     if (auto* function = m_calculator->getFunctionById(id)) {
@@ -173,9 +182,19 @@ Result Engine::evaluate(const Evaluation& request) {
   print.use_unit_prefixes = false;
   print.base = request.programmer ? request.base : 10;
   print.twos_complement = false;
-  auto formatted = value;
-  formatted.format(print);
-  result.text = formatted.print(print);
+  if (isMoney(value)) {
+    print.use_min_decimals = print.use_max_decimals = true;
+    print.min_decimals = print.max_decimals = moneyDecimals;
+  }
+  {
+    // The calculation keeps full precision (and `ans` too); only the shown digits are cut.
+    // Programmer mode shows integers in full.
+    calculator.setPrecision(request.programmer ? calculationDigits : displayDigits);
+    auto formatted = value;
+    formatted.format(print);
+    result.text = formatted.print(print);
+    calculator.setPrecision(calculationDigits);
+  }
   if (request.programmer) {
     print.is_approximate = nullptr;
     print.use_unicode_signs = UNICODE_SIGNS_OFF;

@@ -34,7 +34,9 @@ be quoted or given as separate words, as in `clarte -e 5 km to mi`.
 Type an expression or use the keypad, then press Enter or **=**. The expression sits
 above the result; after a result, typing an operator continues from it (`ans`), and
 typing a digit starts over. Right after a result, one-value keys such as **√**, **sin**
-or **ln** apply to it. Approximate results are marked with ≈. The numeric keypad's
+or **ln** apply to it. Approximate results are marked with ≈. Results show at most 12
+significant digits, switching to scientific notation (`1.26765060023E30`) when a number is
+too large, and amounts of money always show two decimals (`$3.33`). The numeric keypad's
 decimal key always types a decimal point, also on layouts that put a comma there.
 
 The mode button on the left of the header switches between five modes. Clarté
@@ -69,7 +71,7 @@ function arguments.
 
 The 100 most recent calculations are kept in `$XDG_STATE_HOME/clarte/history.sqlite3`,
 and the mode and its settings in `$XDG_STATE_HOME/clarte/settings.json`
-(`~/.local/state/clarte/` by default). **Clear History** in the main menu removes them.
+(`~/.local/state/clarte/` by default). **Clear History** in the main menu or the history panel removes them after you confirm.
 
 ## Noctalia colors
 
@@ -89,7 +91,7 @@ Clarté is free software: you can redistribute it and/or modify it under the ter
 From the project root, create the local source archive and run `makepkg`:
 
 ```sh
-tar -czf packaging/arch/clarte-0.2.0.tar.gz --transform='s,^,clarte-0.2.0/,' \
+tar -czf packaging/arch/clarte-0.3.0.tar.gz --transform='s,^,clarte-0.3.0/,' \
   meson.build src assets subprojects/luciole.wrap subprojects/packagefiles tests \
   LICENSE LICENSE.clipboard README.md
 makepkg -D packaging/arch

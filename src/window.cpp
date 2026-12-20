@@ -174,6 +174,7 @@ void Window::build() {
   buildPanels();
   buildHeader();
   buildMenu();
+  buildConfirm();
 }
 
 void Window::buildHeader() {
@@ -272,6 +273,34 @@ void Window::buildPanels() {
   content.addChild(std::move(tips));
 }
 
+void Window::buildConfirm() {
+  auto shade = ui::box({.out = &m_shade, .fill = colorSpecFromRole(ColorRole::Scrim, 0.45F), .visible = false});
+  shade->setZIndex(20);
+  shade->addChild(ui::inputArea({.acceptedButtons = InputArea::buttonMask(BTN_LEFT),
+                                 .onPress = [this](const InputArea::PointerData& event) {
+                                   if (event.pressed) {
+                                     closeConfirm();
+                                   }
+                                 }}));
+  shade->addChild(ui::column(
+      {.out = &m_confirm, .align = FlexAlign::Stretch, .gap = Style::spaceMd, .padding = Style::spaceLg,
+       .fill = colorSpecFromRole(ColorRole::SurfaceContainerHigh), .styleRadius = Style::radiusLg},
+      ui::label({.text = "Clear history?", .fontSize = Style::fontSizeTitle, .fontWeight = FontWeight::SemiBold,
+                 .color = colorSpecFromRole(ColorRole::OnSurface)}),
+      ui::label({.text = "Every saved calculation is removed. This cannot be undone.",
+                 .fontSize = Style::fontSizeBody, .color = colorSpecFromRole(ColorRole::OnSurfaceVariant),
+                 .maxLines = 0}),
+      ui::row({.align = FlexAlign::Center, .justify = FlexJustify::End, .gap = Style::spaceSm},
+              ui::button({.text = "Cancel", .controlHeight = Style::controlHeightSm, .variant = ButtonVariant::Ghost,
+                          .tooltip = "Esc", .onClick = [this] { closeConfirm(); }}),
+              ui::button({.text = "Clear", .controlHeight = Style::controlHeightSm,
+                          .variant = ButtonVariant::Destructive, .onClick = [this] {
+                            closeConfirm();
+                            clearHistory();
+                          }}))));
+  m_root->addChild(std::move(shade));
+}
+
 void Window::buildMenu() {
   auto dismiss = ui::inputArea({.out = &m_menuDismiss, .acceptedButtons = InputArea::buttonMask(BTN_LEFT),
                                 .visible = false, .onPress = [this](const InputArea::PointerData& event) {
@@ -339,6 +368,15 @@ void Window::layout() {
     place(renderer, *view, x, y, bodyWidth, std::max(1.0F, bottom - y));
   }
 
+  if (m_shade->visible()) {
+    constexpr float dialogWidth = 360.0F;
+    const float dialog = std::min(dialogWidth, width - 2 * Style::spaceLg);
+    place(renderer, *m_shade, 0, 0, width, height);
+    place(renderer, *m_shade->children().front(), 0, 0, width, height);
+    const auto size = m_confirm->measure(renderer, {.minWidth = dialog, .maxWidth = dialog});
+    place(renderer, *m_confirm, (width - dialog) / 2, std::max(Style::spaceLg, (height - size.height) / 2), dialog,
+          size.height);
+  }
   if (m_menuFrame->visible()) {
     auto* anchor = m_menuKind == Menu::Modes ? m_modeButton : m_menuButton;
     float ax = 0.0F;
@@ -430,6 +468,15 @@ void Window::key(const KeyboardEvent& event) {
     return;
   }
   if (!event.pressed) {
+    return;
+  }
+  if (m_shade->visible()) {
+    if (event.sym == XKB_KEY_Escape) {
+      closeConfirm();
+    } else if (KeySymbol::isEnter(event.sym) && !event.repeat) {
+      closeConfirm();
+      clearHistory();
+    }
     return;
   }
   if (m_menuKind != Menu::None) {
@@ -620,7 +667,7 @@ void Window::runMenu(int id) {
   case Radians: setRadians(!m_radians); break;
   case Fractions: setFraction(!m_fraction); break;
   case ShowHistory: show(Panel::History); break;
-  case ClearHistory: clearHistory(); break;
+  case ClearHistory: askClearHistory(); break;
   case Shortcuts: show(Panel::Help); break;
   default: break;
   }
@@ -652,6 +699,20 @@ void Window::storeSettings() {
   }
 }
 
+void Window::askClearHistory() {
+  m_input.setFocus(nullptr);
+  m_shade->setVisible(true);
+  m_surface.requestLayout();
+}
+
+void Window::closeConfirm() {
+  m_shade->setVisible(false);
+  if (m_panel == Panel::Keypad) {
+    focusInput();
+  }
+  m_surface.requestLayout();
+}
+
 void Window::clearHistory() {
   if (m_history.clear()) {
     updateStatus("History cleared.");
@@ -676,8 +737,7 @@ void Window::updateHistory() {
                   .controlHeight = Style::controlHeightSm, .enabled = !entries.empty(),
                   .variant = ButtonVariant::Ghost, .onClick = [this] {
                     DeferredCall::callLater([this] {
-                      m_input.setFocus(nullptr);
-                      clearHistory();
+                      askClearHistory();
                     });
                   }})));
   if (entries.empty()) {

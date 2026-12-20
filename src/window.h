@@ -56,6 +56,7 @@ private:
   void buildDisplay();
   void buildPanels();
   void buildMenu();
+  void buildConfirm();
   void layout();
   void layoutHeader(Renderer& renderer, float width);
   void layoutDisplay(Renderer& renderer, const LayoutRect& rect);
@@ -68,6 +69,8 @@ private:
   void setRadians(bool radians);
   void setFraction(bool fraction);
   void storeSettings();
+  void askClearHistory();
+  void closeConfirm();
   void clearHistory();
   void updateResult();
   void markEdited();
@@ -169,6 +172,8 @@ private:
   InputArea* m_menuDismiss = nullptr;
   Box* m_menuFrame = nullptr;
   ContextMenuControl* m_menu = nullptr;
+  Box* m_shade = nullptr;
+  Flex* m_confirm = nullptr;
 };
 
 } // namespace clarte
